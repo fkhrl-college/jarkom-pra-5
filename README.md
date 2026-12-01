@@ -1,6 +1,6 @@
-| Name           | NRP        | Kelas     |
-| ---            | ---        | ----------|
-|  |  |  |
+| Name | NRP | Kelas |
+| ---- | --- | ----- |
+|      |     |       |
 
 > [!IMPORTANT]
 > Remember to use the IP prefix allocation provided earlier for this pre-lab assignment (pra-praktikan) and for future ones.
@@ -20,71 +20,85 @@
 > [!NOTE]
 > Bagian ini menjadi acuan alamat untuk seluruh bagian berikutnya (B, C, D, E).
 >
-> *This section serves as the address reference for all following sections (B, C, D, E).*
+> _This section serves as the address reference for all following sections (B, C, D, E)._
 
 ### Problem A.1 - Perhitungan VLSM dan Tabel Alokasi
 
 > Blok induk `[IP Prefix].0.0/23` harus dibagi untuk lima segmen: tiga LAN ruang (IF-105, Ruang Dosen, IF-106) dan dua link point-to-point antar-router (Link R1-R2, Link R2-R3).
 >
-> *The parent block `[IP Prefix].0.0/23` must be divided into five segments: three room LANs (IF-105, Lecturer Room, IF-106) and two point-to-point links between routers (Link R1-R2, Link R2-R3).*
+> _The parent block `[IP Prefix].0.0/23` must be divided into five segments: three room LANs (IF-105, Lecturer Room, IF-106) and two point-to-point links between routers (Link R1-R2, Link R2-R3)._
 
 #### Langkah Kerja - (a)
 
 **Answer:**
 
-```
-put your calculation here for:
-- kebutuhan alamat setiap segmen (jumlah client + 1 alamat gateway untuk LAN, 2 alamat untuk link point-to-point)
-```
+![A1.a](./docs/A1.a.jpeg)
 
 #### Langkah Kerja - (b)
 
 **Answer:**
 
-```
-put your calculation here for:
-- host bit (n) terkecil yang memenuhi 2^n - 2 >= kebutuhan alamat, prefix = 32 - n, beserta subnet mask
-```
+![A1.b](./docs/A1.b.jpeg)
+
+Tambahan: <br>
+
+Untuk subnet masknya: <br>
+
+`/25`: 255.255.255.128 <br>
+`/26`: 255.255.255.192 <br>
+`/30`: 255.255.255.252 <br>
 
 #### Langkah Kerja - (c)
 
 **Answer:**
 
-```
-put your segment ordering here (from largest to smallest address requirement)
-```
+`10.127.0.0/25`: IF-105 (100 host + 1 gateway) <br>
+`10.127.0.128/25`: Ruang Dosen (75 host + 1 gateway) <br>
+`10.127.1.0/26`: IF-106 (45 host + 1 gateway) <br>
+`10.127.1.64/30`: Link R2-R3 <br>
+`10.127.1.68/30`: Link R1-R2 <br>
 
 #### Langkah Kerja - (d)
 
 **Answer: (fill the table and provide your VLSM calculation by hand)**
 
-| No | Segmen | Kebutuhan Host | Prefix (/xx) | Network Address | Broadcast Address | Pool DHCP |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | IF-105 | 100 | | | | |
-| 2 | Ruang Dosen | 75 | | | | |
-| 3 | IF-106 | 45 | | | | |
-| 4 | Link R2-R3 | 2 | | | - | - |
-| 5 | Link R1-R2 | 2 | | | - | - |
+| No  | Segmen      | Kebutuhan Host | Prefix (/xx) | Network Address | Broadcast Address | Pool DHCP                                                  |
+| --- | ----------- | -------------- | ------------ | --------------- | ----------------- | ---------------------------------------------------------- |
+| 1   | IF-105      | 100            | /25          | 10.127.0.0      | 10.127.0.127      | 10.127.0.10 s.d. 10.127.0.126                              |
+| 2   | Ruang Dosen | 75             | /25          | 10.127.0.128    | 10.127.0.255      | 10.127.0.138 s.d. 10.127.0.254                             |
+| 3   | IF-106      | 45             | /26          | 10.127.1.0      | 10.127.1.63       | 10.127.1.21 s.d. 10.127.1.62 <br> reservation: 10.127.1.20 |
+| 4   | Link R2-R3  | 2              | /30          | 10.127.1.64     | -                 | -                                                          |
+| 5   | Link R1-R2  | 2              | /30          | 10.127.1.68     | -                 | -                                                          |
 
-```
-put your handwritten VLSM calculation photo / screenshot here
-```
+Hitungan VLSM:
+
+![hitungan vlsm](./docs/A1.a.jpeg)
+
+Hitungan Pool DHCP:
+
+![hitungan dhcp](./docs/A1.d.jpeg)
 
 #### Langkah Kerja - (e)
 
 **Answer:**
 
-```
-put your answer here for:
-- alamat interface router pada setiap segmen (LAN: host pertama; link /30: router bernomor lebih kecil pakai host pertama, bernomor lebih besar pakai host kedua)
-- pool DHCP (sisakan beberapa alamat awal untuk alamat tetap, sehingga static lease SRV-Yan berada di luar pool)
-```
+| Interface | IP Address      |
+| --------- | --------------- |
+| R1 eth1   | 10.127.0.129/25 |
+| R2 eth1   | 10.127.0.1/25   |
+| R3 eth1   | 10.127.1.1/26   |
+| R1 eth2   | 10.127.1.69/30  |
+| R2 eth2   | 10.127.1.70/30  |
+| R2 eth3   | 10.127.1.65/30  |
+| R3 eth2   | 10.127.1.66/30  |
+
+Untuk Pool dhcp sama seperti tabel di langkah kerja d.
 
 ### Problem A.2 - Pembuatan Topologi GNS3 dan Verifikasi Link Virtual
 
 > Bangun topologi di GNS3 mengikuti Tabel Alokasi Acuan hasil Problem A.1.
 >
-> *Build the topology in GNS3 following the Reference Allocation Table from Problem A.1.*
+> _Build the topology in GNS3 following the Reference Allocation Table from Problem A.1._
 
 #### Langkah Kerja - (a)
 
@@ -96,34 +110,57 @@ put your answer here (and screenshot) for:
 - switch and client hosts added per the Part A figure (Kazdel, Aegir, Lungmen, SRV-Yan)
 ```
 
+![A2.a](./docs/A2.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
 
-```
-put your answer here (and screenshot) for:
-- R1 ether2 connected to R2 ether2, and R2 ether3 connected to R3 ether2
-- ether1 of each router connected to its room switch
-```
+![A2.a](./docs/A2.b.png)
 
 #### Langkah Kerja - (c)
 
 **Answer:**
 
+Lalu jalankan di masing-masing router: <br>
+
+R1:
+
+```bash
+/ip dhcp-client remove [find]
+/system identity set name=R1
 ```
-put your answer here (and screenshot) for:
-- /ip dhcp-client remove [find]
-- /system identity set name=R1 (R2 and R3 accordingly)
+
+R2:
+
+```bash
+/ip dhcp-client remove [find]
+/system identity set name=R2
 ```
+
+R3:
+
+```bash
+/ip dhcp-client remove [find]
+/system identity set name=R3
+```
+
+![A2.c.](./docs/A2.c.png)
 
 #### Langkah Kerja - (d)
 
 **Answer:**
 
+Pada semua router jalankan:
+
+```bash
+/ip interface/
+print
 ```
-put your answer here (and screenshot) for:
-- /interface print on R1 and R2, with interface flags noted
-```
+
+Hasil: <br>
+
+![A2.b](./docs/A2.d.png)
 
 #### Langkah Kerja - (e)
 
@@ -135,13 +172,43 @@ put your answer here (and screenshot) for:
 - /ip neighbor print and /interface print on R1 after the link is Resumed (neighbor reappears)
 ```
 
+Hasil sebelum:
+
+![](./docs/A2.e.iface.png) <br>
+
+Interface
+
+![](./docs/A2.e.neighbor.png) <br>
+
+Neighbor <br>
+
+Hasil saat link R1-R2 mati: <br>
+
+![](./docs/A2.e.iface.dead.png) <br>
+
+Interface <br>
+
+![](./docs/A2.e.neighbor.dead.png) <br>
+
+Neighbor <br>
+
+Hasil setelah direset kembali: <br>
+
+![](./docs/A2.e.iface.reappear.png) <br>
+
+Interface <br>
+
+![](./docs/A2.e.neighbor.reappear.png) <br>
+
+Neighbor <br>
+
 ## Bagian B - Static Routing pada Chain Topology dan DHCP Lokal
 
 ### Problem B.1 - Alamat Interface, Connected Route, dan DHCP Server Lokal
 
 > Setiap router diberi alamat interface sesuai tabel alokasi acuan, kemudian menjalankan DHCP server bagi ruangnya sendiri. SRV-Yan selalu memperoleh alamat yang sama melalui static lease. Belum ada satu pun static route yang dipasang.
 >
-> *Each router is given an interface address according to the reference allocation table, then runs a DHCP server for its own room. SRV-Yan always obtains the same address through a static lease. No static route is installed yet.*
+> _Each router is given an interface address according to the reference allocation table, then runs a DHCP server for its own room. SRV-Yan always obtains the same address through a static lease. No static route is installed yet._
 
 #### Langkah Kerja - (a)
 
@@ -152,14 +219,46 @@ put your answer here (and screenshot) for:
 - /ip address print on R1, R2, R3 (interface addresses assigned)
 ```
 
+R1: <br>
+
+```bash
+/ip address
+add address=10.127.0.129/25 interface=ether1 comment="LAN Ruang Dosen"
+add address=10.127.1.69/30 interface=ether2 comment="link ke R2"
+```
+
+R2: <br>
+
+```bash
+/ip address
+add address=10.127.0.1/25 interface=ether1 comment="LAN IF-105"
+add address=10.127.1.70/30 interface=ether2 comment="link ke R1"
+add address=10.127.1.65/30 interface=ether3 comment="link ke R3"
+```
+
+R3: <br>
+
+```bash
+/ip address
+add address=10.127.1.1/26 interface=ether1 comment="LAN IF-106"
+add address=10.127.1.66/30 interface=ether2 comment="link ke R2"
+```
+
+Lalu setiap router jalankan:
+
+```bash
+/ip address print
+```
+
+Hasilnya: <br>
+
+![](./docs/B1.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
 
-```
-put your answer here (and screenshot) for:
-- /ip route print on R1, R2, R3 (connected route only, no static route yet)
-```
+![](./docs/B1.b.png)
 
 #### Langkah Kerja - (c)
 
@@ -170,6 +269,34 @@ put your answer here (and screenshot) for:
 - /ip pool, /ip dhcp-server, /ip dhcp-server network add on R1, R2, R3 (per Pool DHCP column of the allocation table)
 ```
 
+R1:
+
+```bash
+/ip pool add name=pool-lan ranges=10.127.0.138-10.127.0.254
+/ip dhcp-server add name=dhcp-lan interface=ether1 address-pool=pool-lan lease-time=1h disabled=no
+/ip dhcp-server network add address=10.127.0.128/25 gateway=10.127.0.129 comment="LAN Ruang Dosen"
+```
+
+R2:
+
+```bash
+/ip pool add name=pool-lan ranges=10.127.0.10-10.127.0.126
+/ip dhcp-server add name=dhcp-lan interface=ether1 address-pool=pool-lan lease-time=1h disabled=no
+/ip dhcp-server network add address=10.127.0.0/25 gateway=10.127.0.1 comment="LAN IF-105"
+```
+
+R3: <br>
+
+```bash
+/ip pool add name=pool-lan ranges=10.127.1.21-10.127.1.62
+/ip dhcp-server add name=dhcp-lan interface=ether1 address-pool=pool-lan lease-time=1h disabled=no
+/ip dhcp-server network add address=10.127.1.0/26 gateway=10.127.1.1 comment="LAN IF-106"
+```
+
+Hasil: <br>
+
+![](./docs/B1.c.hasil.png)
+
 #### Langkah Kerja - (d)
 
 **Answer:**
@@ -179,49 +306,91 @@ put your answer here (and screenshot) for:
 - /ip dhcp-server lease add on R3 so SRV-Yan always obtains [IP Prefix].1.20 via its MAC address
 ```
 
+Cari tahu dulu MAC address eth0 dari SRV-Yan. Pada SRV-Yan jalankan:
+
+```bash
+ip addr show eth0 | grep link/ether
+```
+
+![](./docs/B1.d.yan-mac.png) <br>
+
+Lalu tambahkan static lease untuk SRV-Yan selalu 10.127.1.20 pada R3 dengan format mac-address capslock:
+
+```bash
+/ip/dhcp-server/lease/add address=10.127.1.20 mac-address=02:42:AD:9D:3D:00 server=dhcp-lan comment="SRV-Yan"
+```
+
+![](./docs/B1.d.png)
+
 #### Langkah Kerja - (e)
 
 **Answer:**
 
+Lakukan di semua host kecuali router:
+
+```bash
+ip addr flush dev eth0
+uhcpc -i eth0
+ip -br addr
+ip route
 ```
-put your answer here (and screenshot) for:
-- ip addr flush / udhcpc on Kazdel, Aegir, Lungmen, SRV-Yan
-- ip -br addr; ip route on each host (recorded addresses)
-```
+
+Hasil: <br>
+
+![](./docs/B1.e.png)
 
 #### Langkah Kerja - (f)
 
 **Answer:**
 
+Untuk setiap router, jalankan:
+
+```bash
+/ip dhcp-server lease
+print
 ```
-put your answer here (and screenshot) for:
-- /ip dhcp-server lease print on R1, R2, R3
-```
+
+![](./docs/B1.f.png)
 
 #### Langkah Kerja - (g)
 
 **Answer - Prediksi dan hasil ping dari Kazdel:**
 
-| No | Pengujian | Prediksi (dan alasan) | Hasil |
-| --- | --- | --- | --- |
-| 1 | `ping -c 3 [IP Prefix].1.69` | | |
-| 2 | `ping -c 3 [IP Prefix].1.70` | | |
-| 3 | `ping -c 3 [IP Prefix].1.20` | | |
+| No  | Pengujian               | Prediksi (dan alasan)                                                                                                                                                                                                                                                                                       | Hasil                  |
+| --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1   | `ping -c 3 10.127.1.69` | terhubung karena kazdel directly connected ke R1 via gateway `10.127.129` dan karena `10.127.1.69` adalah milik R1 maka Kazdel bisa terhubung                                                                                                                                                               | ![](./docs/B1.g.1.png) |
+| 2   | `ping -c 3 10.127.1.70` | Bisa tetapi hanya satu arah karena dari `10.127.1.69` di mana kazdel bisa connect lalu meneruskan ping ke `10.127.1.70` karena directly connected juga. Akan tetapi `10.127.1.70` tidak dapat membalas ping dikarenakan belum ada routing kembali menuju Kazdel sehingga koneksi timeout dengan sendirinya. | ![](./docs/B1.g.2.png) |
+| 3   | `ping -c 3 10.127.1.20` | Tidak bisa sama sekali karena Kazdel tidak mengetahui rute menuju `10.127.1.20` akibat belum ada routing akibatnya koneksi unreachable                                                                                                                                                                      | ![](./docs/B1.g.3.png) |
 
 ### Problem B.2 - Static Route Multi-Hop, Forward dan Return Path, dan Anatomi Datagram
 
 > Static route dipasang pada R1 dan R2. R3 belum memiliki static route. Amati di router mana reply ping terhenti, lalu lengkapi static route pada R3 dan verifikasi path serta anatomi datagram melalui capture Wireshark (filter `icmp`).
 >
-> *Static routes are installed on R1 and R2. R3 has no static route yet. Observe at which router the ping reply stops, then complete R3's static route and verify the path and datagram anatomy through Wireshark captures (filter `icmp`).*
+> _Static routes are installed on R1 and R2. R3 has no static route yet. Observe at which router the ping reply stops, then complete R3's static route and verify the path and datagram anatomy through Wireshark captures (filter `icmp`)._
 
 #### Langkah Kerja - (a)
 
 **Answer:**
 
+R1:
+
+```bash
+/ip route
+add dst-address=10.127.0.0/25 gateway=10.127.1.70 comment="IF-105 via R2"
+add dst-address=10.127.1.0/26 gateway=10.127.1.70 comment="IF-106 via R2"
 ```
-put your answer here (and screenshot) for:
-- static route added on R1 (IF-105, IF-106 via R2) and on R2 (Ruang Dosen via R1, IF-106 via R3)
+
+R2:
+
+```bash
+/ip route
+add dst-address=10.127.0.128/25 gateway=10.127.1.69 comment="Ruang Dosen via R1"
+add dst-address=10.127.1.0/26 gateway=10.127.1.66 comment="IF-106 via R3"
 ```
+
+Hasil: <br>
+
+![](./docs/B2.a.png)
 
 #### Langkah Kerja - (b)
 
@@ -231,6 +400,8 @@ put your answer here (and screenshot) for:
 put your prediction here: will the ping from Kazdel to SRV-Yan succeed, and at which router does the reply stop? (R3 has no static route yet)
 ```
 
+Prediksi: Kazdel ping ke SRV-Yan bisa dan diterima oleh SRV-Yan dengan asumsi flow ideal, no packet loss tetapi SRV-Yan tidak akan bisa membalas pingnya dikarenakan tidak ada routing pada R3 dan aliran data berhenti di R3 saat itu juga sampai akhirnya ping Kazdel timeout dan dicatat sebagai packet loss. <br>
+
 **Verifikasi:**
 
 ```
@@ -238,6 +409,22 @@ put your answer here (and screenshot) for:
 - ping -c 3 [IP Prefix].1.20 from Kazdel
 - /tool traceroute <IP Kazdel> from R3
 ```
+
+Ping dari kazdel: <br>
+
+```bash
+ping -c 3 10.127.1.20
+```
+
+![](./docs/B2.b.png)
+
+Traceroute dari R3: <br>
+
+```bash
+/tool traceroute 10.127.0.253
+```
+
+![](./docs/B2.b.r3.png)
 
 #### Langkah Kerja - (c)
 
@@ -249,6 +436,24 @@ put your answer here (and screenshot) for:
 - repeated ping test from Kazdel to SRV-Yan
 ```
 
+R3:
+
+```bash
+/ip route
+add dst-address=10.127.0.128/25 gateway=10.127.1.65 comment="Ruang Dosen via R2"
+add dst-address=10.127.0.0/25 gateway=10.127.1.65 comment="IF-105 via R2"
+```
+
+Lalu ping:
+
+```bash
+ping -c 3 10.127.1.20
+```
+
+Hasil: <br>
+
+![](./docs/B2.c.png)
+
 #### Langkah Kerja - (d)
 
 **Answer:**
@@ -259,6 +464,25 @@ put your answer here (and screenshot) for:
 - traceroute -n from SRV-Yan to Kazdel (reverse direction)
 ```
 
+Kazdel:
+
+```bash
+traceroute -n 10.127.0.125
+traceroute -n 10.127.1.20
+```
+
+Hasil: <br>
+
+![](./docs/B2.d.1.png)
+
+SRV-Yan:
+
+```bash
+traceroute -n 10.127.0.253
+```
+
+Hasil: <br>
+
 #### Langkah Kerja - (e)
 
 **Answer:**
@@ -268,6 +492,8 @@ put your answer here for:
 - Wireshark Start capture set up on link L1 (LAN Ruang Dosen), L6 (R1-R2), and L7 (R2-R3), display filter icmp
 ```
 
+![](./docs/B2.e.png)
+
 #### Langkah Kerja - (f)
 
 **Answer:**
@@ -276,13 +502,21 @@ put your answer here for:
 put your prediction here: TTL of the Echo Request at each of the three capture points, based on Kazdel's OS initial TTL
 ```
 
+Prediksi: nilai TTL di sekitar 60. Untuk ping terakhir di TTL=61 dan itu adalah TTL balasan dari SVR-Yan yang berarti dikurangi oleh 3 hop menuju ke kazdel lalu balasan SVR-Yan mengurangi TTL sebanyak 1, berarti awal TTL di SRV-Yan adalah 61+3 = 64, maka di Kazdel TTL=TTL SRV-Yan + 1 = 65.
+
 **Hasil Observasi (screenshot):**
 
-| No | Titik Pengamatan | Time to Live | Protocol | Header Checksum |
-| --- | --- | --- | --- | --- |
-| 1 | L1 (LAN Ruang Dosen) | | | |
-| 2 | L6 (R1-R2) | | | |
-| 3 | L7 (R2-R3) | | | |
+| No  | Titik Pengamatan     | Time to Live | Protocol | Header Checksum |
+| --- | -------------------- | ------------ | -------- | --------------- |
+| 1   | L1 (LAN Ruang Dosen) | 64           | ICMP     | 0x1ec0          |
+| 2   | L6 (R1-R2)           | 63           | ICMP     | 0x8ae3          |
+| 3   | L7 (R2-R3)           | 62           | ICMP     | 0x8923          |
+
+Hasil: <br>
+
+![](./docs/B2.f.1.png) <br>
+
+![](./docs/B2.f.2.png) <br>
 
 #### Langkah Kerja - (g)
 
@@ -292,11 +526,13 @@ put your prediction here: TTL of the Echo Request at each of the three capture p
 put confirmation here that the three captures were stopped (Stop capture on each link)
 ```
 
+![](./docs/B2.g.png)
+
 ### Problem B.3 - Route Summarization dan Longest Prefix Match
 
 > Pada R1, route menuju IF-105 dan IF-106 digantikan oleh satu summary route. Diamati apakah LAN Ruang Dosen dan link R1-R2 tetap terjangkau tanpa routing loop, kemudian diuji perilaku Longest Prefix Match dengan menambahkan host route `/32` bertipe blackhole.
 >
-> *On R1, the routes to IF-105 and IF-106 are replaced by a single summary route. It is observed whether the Lecturer Room LAN and the R1-R2 link remain reachable without a routing loop, then Longest Prefix Match behavior is tested by adding a `/32` blackhole host route.*
+> _On R1, the routes to IF-105 and IF-106 are replaced by a single summary route. It is observed whether the Lecturer Room LAN and the R1-R2 link remain reachable without a routing loop, then Longest Prefix Match behavior is tested by adding a `/32` blackhole host route._
 
 #### Langkah Kerja - (a)
 
@@ -371,7 +607,7 @@ put your answer here (and screenshot) for:
 
 > Sebelum OSPF diterapkan, jaringan static routing diuji terhadap kegagalan logis pada link R2-R3: link tetap berstatus aktif, tetapi neighbor tidak berfungsi.
 >
-> *Before OSPF is applied, the static routing network is tested against a logical failure on the R2-R3 link: the link remains active, but the neighbor stops functioning.*
+> _Before OSPF is applied, the static routing network is tested against a logical failure on the R2-R3 link: the link remains active, but the neighbor stops functioning._
 
 #### Langkah Kerja - (a)
 
@@ -408,7 +644,7 @@ put your answer here (and screenshot) for:
 
 > Seluruh static route digantikan oleh OSPF. Setiap router hanya meng-advertise interface miliknya sendiri, dan routing table dibentuk secara otomatis melalui pertukaran informasi antar-router.
 >
-> *All static routes are replaced by OSPF. Each router only advertises its own interfaces, and the routing table is formed automatically through information exchange between routers.*
+> _All static routes are replaced by OSPF. Each router only advertises its own interfaces, and the routing table is formed automatically through information exchange between routers._
 
 #### Langkah Kerja - (a)
 
@@ -468,7 +704,7 @@ put your GNS3 topology screenshot for Part D here (with Node NAT attached to R1 
 
 > Node NAT ditambahkan dan dihubungkan ke ether3 R1 melalui DHCP client. Rule firewall MASQUERADE dipasang agar seluruh jaringan dapat mengakses internet, dan default route didistribusikan ke R2 dan R3 melalui OSPF.
 >
-> *A NAT node is added and connected to R1's ether3 via DHCP client. A MASQUERADE firewall rule is installed so the whole network can access the internet, and the default route is redistributed to R2 and R3 through OSPF.*
+> _A NAT node is added and connected to R1's ether3 via DHCP client. A MASQUERADE firewall rule is installed so the whole network can access the internet, and the default route is redistributed to R2 and R3 through OSPF._
 
 #### Langkah Kerja - (a)
 
@@ -515,7 +751,7 @@ put your answer here (and screenshot) for:
 
 > SRV-Yan dijadikan DNS server authoritative untuk zona `netics.org` dan HTTP server untuk `www.netics.org`. Kedua nama, `ns1.netics.org` dan `www.netics.org`, menunjuk ke `[IP Prefix].1.20`. Layanan diuji dari SRV-Yan sendiri, kemudian dari Ruang Dosen dengan menyebutkan alamat DNS server secara eksplisit.
 >
-> *SRV-Yan is made the authoritative DNS server for the `netics.org` zone and the HTTP server for `www.netics.org`. Both names, `ns1.netics.org` and `www.netics.org`, point to `[IP Prefix].1.20`. The service is tested from SRV-Yan itself, then from the Lecturer Room by explicitly specifying the DNS server address.*
+> _SRV-Yan is made the authoritative DNS server for the `netics.org` zone and the HTTP server for `www.netics.org`. Both names, `ns1.netics.org` and `www.netics.org`, point to `[IP Prefix].1.20`. The service is tested from SRV-Yan itself, then from the Lecturer Room by explicitly specifying the DNS server address._
 
 **Langkah Kerja (DNS Server - SRV-Yan):**
 
@@ -618,7 +854,7 @@ put your answer here (and screenshot) for:
 
 > Alamat DNS server didistribusikan oleh DHCP server lokal pada setiap router, sehingga seluruh host di ketiga ruang dapat mengakses `http://www.netics.org` tanpa konfigurasi manual.
 >
-> *The DNS server address is distributed by the local DHCP server on each router, so every host in the three rooms can access `http://www.netics.org` without manual configuration.*
+> _The DNS server address is distributed by the local DHCP server on each router, so every host in the three rooms can access `http://www.netics.org` without manual configuration._
 
 #### Langkah Kerja - (a)
 
@@ -644,12 +880,12 @@ put your answer here (and screenshot) for:
 
 **Answer - Verifikasi berlapis dari setiap host:**
 
-| Host | `nslookup www.netics.org` | `curl http://www.netics.org` |
-| --- | --- | --- |
-| Kazdel | | |
-| Aegir | | |
-| Lungmen | | |
-| SRV-Yan | | |
+| Host    | `nslookup www.netics.org` | `curl http://www.netics.org` |
+| ------- | ------------------------- | ---------------------------- |
+| Kazdel  |                           |                              |
+| Aegir   |                           |                              |
+| Lungmen |                           |                              |
+| SRV-Yan |                           |                              |
 
 ```
 put your web browser access screenshot here as well
@@ -659,17 +895,17 @@ put your web browser access screenshot here as well
 
 > IF-105 hanya boleh menggunakan layanan DNS dan HTTP pada SRV-Yan. Ruang Dosen tidak dibatasi dan merupakan satu-satunya ruang yang boleh mengelola SRV-Yan melalui SSH. Policy diterapkan pada R3 (melindungi SRV-Yan di sisi tujuan) dan R2 (membatasi IF-105 di sisi sumber).
 >
-> *IF-105 may only use the DNS and HTTP services on SRV-Yan. The Lecturer Room is unrestricted and is the only room allowed to manage SRV-Yan via SSH. The policy is applied on R3 (protecting SRV-Yan on the destination side) and R2 (restricting IF-105 on the source side).*
+> _IF-105 may only use the DNS and HTTP services on SRV-Yan. The Lecturer Room is unrestricted and is the only room allowed to manage SRV-Yan via SSH. The policy is applied on R3 (protecting SRV-Yan on the destination side) and R2 (restricting IF-105 on the source side)._
 
 **Answer - Tabel Policy (acuan):**
 
-| No | Sumber -> Tujuan | Layanan | Keputusan |
-| --- | --- | --- | --- |
-| 1 | Seluruh ruang -> SRV-Yan | DNS (UDP/TCP 53), HTTP (TCP 80), ICMP | Izinkan |
-| 2 | Ruang Dosen -> SRV-Yan | SSH (TCP 22) | Izinkan |
-| 3 | Ruang lain -> SRV-Yan | Layanan selain di atas | Tolak |
-| 4 | IF-105 -> seluruh tujuan selain SRV-Yan | Seluruh layanan | Tolak |
-| 5 | Ruang Dosen dan IF-106 -> IF-105 | Seluruh layanan | Izinkan |
+| No  | Sumber -> Tujuan                        | Layanan                               | Keputusan |
+| --- | --------------------------------------- | ------------------------------------- | --------- |
+| 1   | Seluruh ruang -> SRV-Yan                | DNS (UDP/TCP 53), HTTP (TCP 80), ICMP | Izinkan   |
+| 2   | Ruang Dosen -> SRV-Yan                  | SSH (TCP 22)                          | Izinkan   |
+| 3   | Ruang lain -> SRV-Yan                   | Layanan selain di atas                | Tolak     |
+| 4   | IF-105 -> seluruh tujuan selain SRV-Yan | Seluruh layanan                       | Tolak     |
+| 5   | Ruang Dosen dan IF-106 -> IF-105        | Seluruh layanan                       | Izinkan   |
 
 ### Problem E.1 - Policy Akses Antar-Subnet
 
@@ -704,17 +940,17 @@ put your answer here (and screenshot) for:
 
 **Answer - Tabel Pengujian:**
 
-| No | Dari | Pengujian | Prediksi | Hasil |
-| --- | --- | --- | --- | --- |
-| 1 | Aegir | `nslookup www.netics.org` | | |
-| 2 | Aegir | `curl http://www.netics.org` | | |
-| 3 | Aegir | `ping [IP Prefix].1.20` | | |
-| 4 | Aegir | `ssh <user>@[IP Prefix].1.20` | | |
-| 5 | Aegir | `ping <IP Kazdel>` | | |
-| 6 | Aegir | `ping [IP Prefix].0.1` (gateway sendiri) | | |
-| 7 | Kazdel | `ping <IP Aegir>` | | |
-| 8 | Kazdel | `ssh <user>@[IP Prefix].1.20` | | |
-| 9 | Lungmen | `ssh <user>@[IP Prefix].1.20` | | |
+| No  | Dari    | Pengujian                                | Prediksi | Hasil |
+| --- | ------- | ---------------------------------------- | -------- | ----- |
+| 1   | Aegir   | `nslookup www.netics.org`                |          |       |
+| 2   | Aegir   | `curl http://www.netics.org`             |          |       |
+| 3   | Aegir   | `ping [IP Prefix].1.20`                  |          |       |
+| 4   | Aegir   | `ssh <user>@[IP Prefix].1.20`            |          |       |
+| 5   | Aegir   | `ping <IP Kazdel>`                       |          |       |
+| 6   | Aegir   | `ping [IP Prefix].0.1` (gateway sendiri) |          |       |
+| 7   | Kazdel  | `ping <IP Aegir>`                        |          |       |
+| 8   | Kazdel  | `ssh <user>@[IP Prefix].1.20`            |          |       |
+| 9   | Lungmen | `ssh <user>@[IP Prefix].1.20`            |          |       |
 
 #### Langkah Kerja - (e)
 
