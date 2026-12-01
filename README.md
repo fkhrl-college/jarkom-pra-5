@@ -77,7 +77,7 @@ put your handwritten VLSM calculation photo / screenshot here
 ```
 put your answer here for:
 - alamat interface router pada setiap segmen (LAN: host pertama; link /30: router bernomor lebih kecil pakai host pertama, bernomor lebih besar pakai host kedua)
-- pool DHCP (sisakan beberapa alamat awal untuk alamat tetap, sehingga static lease SRV-106 berada di luar pool)
+- pool DHCP (sisakan beberapa alamat awal untuk alamat tetap, sehingga static lease SRV-Yan berada di luar pool)
 ```
 
 ### Problem A.2 - Pembuatan Topologi GNS3 dan Verifikasi Link Virtual
@@ -93,7 +93,7 @@ put your answer here for:
 ```
 put your answer here (and screenshot) for:
 - three MikroTik CHR nodes (R1, R2, R3) with 5 network adapters each, named R1/R2/R3
-- switch and client hosts added per the Part A figure (PC-Dosen, PC-105, PC-106, SRV-106)
+- switch and client hosts added per the Part A figure (Kazdel, Aegir, Lungmen, SRV-Yan)
 ```
 
 #### Langkah Kerja - (b)
@@ -139,9 +139,9 @@ put your answer here (and screenshot) for:
 
 ### Problem B.1 - Alamat Interface, Connected Route, dan DHCP Server Lokal
 
-> Setiap router diberi alamat interface sesuai tabel alokasi acuan, kemudian menjalankan DHCP server bagi ruangnya sendiri. SRV-106 selalu memperoleh alamat yang sama melalui static lease. Belum ada satu pun static route yang dipasang.
+> Setiap router diberi alamat interface sesuai tabel alokasi acuan, kemudian menjalankan DHCP server bagi ruangnya sendiri. SRV-Yan selalu memperoleh alamat yang sama melalui static lease. Belum ada satu pun static route yang dipasang.
 >
-> *Each router is given an interface address according to the reference allocation table, then runs a DHCP server for its own room. SRV-106 always obtains the same address through a static lease. No static route is installed yet.*
+> *Each router is given an interface address according to the reference allocation table, then runs a DHCP server for its own room. SRV-Yan always obtains the same address through a static lease. No static route is installed yet.*
 
 #### Langkah Kerja - (a)
 
@@ -176,7 +176,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- /ip dhcp-server lease add on R3 so SRV-106 always obtains [IP Prefix].1.20 via its MAC address
+- /ip dhcp-server lease add on R3 so SRV-Yan always obtains [IP Prefix].1.20 via its MAC address
 ```
 
 #### Langkah Kerja - (e)
@@ -185,7 +185,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- ip addr flush / udhcpc on PC-Dosen, PC-105, PC-106, SRV-106
+- ip addr flush / udhcpc on Kazdel, Aegir, Lungmen, SRV-Yan
 - ip -br addr; ip route on each host (recorded addresses)
 ```
 
@@ -200,7 +200,7 @@ put your answer here (and screenshot) for:
 
 #### Langkah Kerja - (g)
 
-**Answer - Prediksi dan hasil ping dari PC-Dosen:**
+**Answer - Prediksi dan hasil ping dari Kazdel:**
 
 | No | Pengujian | Prediksi (dan alasan) | Hasil |
 | --- | --- | --- | --- |
@@ -228,15 +228,15 @@ put your answer here (and screenshot) for:
 **Answer:**
 
 ```
-put your prediction here: will the ping from PC-Dosen to SRV-106 succeed, and at which router does the reply stop? (R3 has no static route yet)
+put your prediction here: will the ping from Kazdel to SRV-Yan succeed, and at which router does the reply stop? (R3 has no static route yet)
 ```
 
 **Verifikasi:**
 
 ```
 put your answer here (and screenshot) for:
-- ping -c 3 [IP Prefix].1.20 from PC-Dosen
-- /tool traceroute <IP PC-Dosen> from R3
+- ping -c 3 [IP Prefix].1.20 from Kazdel
+- /tool traceroute <IP Kazdel> from R3
 ```
 
 #### Langkah Kerja - (c)
@@ -246,7 +246,7 @@ put your answer here (and screenshot) for:
 ```
 put your answer here (and screenshot) for:
 - static route added on R3 (Ruang Dosen via R2, IF-105 via R2)
-- repeated ping test from PC-Dosen to SRV-106
+- repeated ping test from Kazdel to SRV-Yan
 ```
 
 #### Langkah Kerja - (d)
@@ -255,8 +255,8 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- traceroute -n from PC-Dosen to PC-105 and to [IP Prefix].1.20 (SRV-106)
-- traceroute -n from SRV-106 to PC-Dosen (reverse direction)
+- traceroute -n from Kazdel to Aegir and to [IP Prefix].1.20 (SRV-Yan)
+- traceroute -n from SRV-Yan to Kazdel (reverse direction)
 ```
 
 #### Langkah Kerja - (e)
@@ -273,7 +273,7 @@ put your answer here for:
 **Answer:**
 
 ```
-put your prediction here: TTL of the Echo Request at each of the three capture points, based on PC-Dosen's OS initial TTL
+put your prediction here: TTL of the Echo Request at each of the three capture points, based on Kazdel's OS initial TTL
 ```
 
 **Hasil Observasi (screenshot):**
@@ -337,7 +337,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- verification that PC-105 and SRV-106 remain reachable from PC-Dosen
+- verification that Aegir and SRV-Yan remain reachable from Kazdel
 ```
 
 #### Langkah Kerja - (e)
@@ -345,7 +345,7 @@ put your answer here (and screenshot) for:
 **Answer:**
 
 ```
-put your prediction here: with a /32 blackhole route to SRV-106 added on R1, which destinations remain reachable from PC-Dosen — SRV-106 ([IP Prefix].1.20), R3 ether1 ([IP Prefix].1.1), R2 ether1 ([IP Prefix].0.1)?
+put your prediction here: with a /32 blackhole route to SRV-Yan added on R1, which destinations remain reachable from Kazdel — SRV-Yan ([IP Prefix].1.20), R3 ether1 ([IP Prefix].1.1), R2 ether1 ([IP Prefix].0.1)?
 ```
 
 **Verifikasi:**
@@ -353,7 +353,7 @@ put your prediction here: with a /32 blackhole route to SRV-106 added on R1, whi
 ```
 put your answer here (and screenshot) for:
 - /ip route add dst-address=[IP Prefix].1.20/32 blackhole on R1
-- ping -c 3 to [IP Prefix].1.20, [IP Prefix].1.1, [IP Prefix].0.1 from PC-Dosen
+- ping -c 3 to [IP Prefix].1.20, [IP Prefix].1.1, [IP Prefix].0.1 from Kazdel
 ```
 
 #### Langkah Kerja - (f)
@@ -379,7 +379,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- ping -O [IP Prefix].1.20 from PC-Dosen running continuously, all replies received
+- ping -O [IP Prefix].1.20 from Kazdel running continuously, all replies received
 ```
 
 #### Langkah Kerja - (b)
@@ -508,16 +508,16 @@ put your answer here (and screenshot) for:
 put your answer here (and screenshot) for:
 - /routing ospf instance set [find name=ospf1] redistribute-default=as-type-1 on R1
 - /ip route print where ospf and /ip route print where dst-address=0.0.0.0/0 on R2 and R3
-- ping -c 3 8.8.8.8 from PC-105 / SRV-106
+- ping -c 3 8.8.8.8 from Aegir / SRV-Yan
 ```
 
 ### Problem D.2 - DNS Server dan HTTP Server
 
-> SRV-106 dijadikan DNS server authoritative untuk zona `netics.org` dan HTTP server untuk `www.netics.org`. Kedua nama, `ns1.netics.org` dan `www.netics.org`, menunjuk ke `[IP Prefix].1.20`. Layanan diuji dari SRV-106 sendiri, kemudian dari Ruang Dosen dengan menyebutkan alamat DNS server secara eksplisit.
+> SRV-Yan dijadikan DNS server authoritative untuk zona `netics.org` dan HTTP server untuk `www.netics.org`. Kedua nama, `ns1.netics.org` dan `www.netics.org`, menunjuk ke `[IP Prefix].1.20`. Layanan diuji dari SRV-Yan sendiri, kemudian dari Ruang Dosen dengan menyebutkan alamat DNS server secara eksplisit.
 >
-> *SRV-106 is made the authoritative DNS server for the `netics.org` zone and the HTTP server for `www.netics.org`. Both names, `ns1.netics.org` and `www.netics.org`, point to `[IP Prefix].1.20`. The service is tested from SRV-106 itself, then from the Lecturer Room by explicitly specifying the DNS server address.*
+> *SRV-Yan is made the authoritative DNS server for the `netics.org` zone and the HTTP server for `www.netics.org`. Both names, `ns1.netics.org` and `www.netics.org`, point to `[IP Prefix].1.20`. The service is tested from SRV-Yan itself, then from the Lecturer Room by explicitly specifying the DNS server address.*
 
-**Langkah Kerja (DNS Server - SRV-106):**
+**Langkah Kerja (DNS Server - SRV-Yan):**
 
 #### Langkah Kerja - (a)
 
@@ -525,8 +525,8 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- apk add nginx bind on SRV-106
-- SRV-106 address still [IP Prefix].1.20/26, gateway [IP Prefix].1.1, reaches Ruang Dosen (ping -c 3 [IP Prefix].0.129)
+- apk add nginx bind on SRV-Yan
+- SRV-Yan address still [IP Prefix].1.20/26, gateway [IP Prefix].1.1, reaches Ruang Dosen (ping -c 3 [IP Prefix].0.129)
 ```
 
 #### Langkah Kerja - (b)
@@ -558,7 +558,7 @@ put your answer here (and screenshot) for:
 - named -c /root/named.conf running in a tmux split pane
 ```
 
-**Langkah Kerja (HTTP Server - SRV-106):**
+**Langkah Kerja (HTTP Server - SRV-Yan):**
 
 #### Langkah Kerja - (e)
 
@@ -594,7 +594,7 @@ put your answer here (and screenshot) for:
 **Answer:**
 
 ```
-put your prediction here: can PC-Dosen resolve www.netics.org without specifying a DNS server?
+put your prediction here: can Kazdel resolve www.netics.org without specifying a DNS server?
 ```
 
 **Verifikasi:**
@@ -636,7 +636,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- ip addr flush / udhcpc -q on PC-Dosen, PC-105, PC-106, SRV-106
+- ip addr flush / udhcpc -q on Kazdel, Aegir, Lungmen, SRV-Yan
 - cat /etc/resolv.conf on each host
 ```
 
@@ -646,10 +646,10 @@ put your answer here (and screenshot) for:
 
 | Host | `nslookup www.netics.org` | `curl http://www.netics.org` |
 | --- | --- | --- |
-| PC-Dosen | | |
-| PC-105 | | |
-| PC-106 | | |
-| SRV-106 | | |
+| Kazdel | | |
+| Aegir | | |
+| Lungmen | | |
+| SRV-Yan | | |
 
 ```
 put your web browser access screenshot here as well
@@ -657,18 +657,18 @@ put your web browser access screenshot here as well
 
 ## Bagian E - Firewall Pembatasan Antar-Subnet
 
-> IF-105 hanya boleh menggunakan layanan DNS dan HTTP pada SRV-106. Ruang Dosen tidak dibatasi dan merupakan satu-satunya ruang yang boleh mengelola SRV-106 melalui SSH. Policy diterapkan pada R3 (melindungi SRV-106 di sisi tujuan) dan R2 (membatasi IF-105 di sisi sumber).
+> IF-105 hanya boleh menggunakan layanan DNS dan HTTP pada SRV-Yan. Ruang Dosen tidak dibatasi dan merupakan satu-satunya ruang yang boleh mengelola SRV-Yan melalui SSH. Policy diterapkan pada R3 (melindungi SRV-Yan di sisi tujuan) dan R2 (membatasi IF-105 di sisi sumber).
 >
-> *IF-105 may only use the DNS and HTTP services on SRV-106. The Lecturer Room is unrestricted and is the only room allowed to manage SRV-106 via SSH. The policy is applied on R3 (protecting SRV-106 on the destination side) and R2 (restricting IF-105 on the source side).*
+> *IF-105 may only use the DNS and HTTP services on SRV-Yan. The Lecturer Room is unrestricted and is the only room allowed to manage SRV-Yan via SSH. The policy is applied on R3 (protecting SRV-Yan on the destination side) and R2 (restricting IF-105 on the source side).*
 
 **Answer - Tabel Policy (acuan):**
 
 | No | Sumber -> Tujuan | Layanan | Keputusan |
 | --- | --- | --- | --- |
-| 1 | Seluruh ruang -> SRV-106 | DNS (UDP/TCP 53), HTTP (TCP 80), ICMP | Izinkan |
-| 2 | Ruang Dosen -> SRV-106 | SSH (TCP 22) | Izinkan |
-| 3 | Ruang lain -> SRV-106 | Layanan selain di atas | Tolak |
-| 4 | IF-105 -> seluruh tujuan selain SRV-106 | Seluruh layanan | Tolak |
+| 1 | Seluruh ruang -> SRV-Yan | DNS (UDP/TCP 53), HTTP (TCP 80), ICMP | Izinkan |
+| 2 | Ruang Dosen -> SRV-Yan | SSH (TCP 22) | Izinkan |
+| 3 | Ruang lain -> SRV-Yan | Layanan selain di atas | Tolak |
+| 4 | IF-105 -> seluruh tujuan selain SRV-Yan | Seluruh layanan | Tolak |
 | 5 | Ruang Dosen dan IF-106 -> IF-105 | Seluruh layanan | Izinkan |
 
 ### Problem E.1 - Policy Akses Antar-Subnet
@@ -679,7 +679,7 @@ put your web browser access screenshot here as well
 
 ```
 put your answer here (and screenshot) for:
-- /ip firewall filter rules on R3 protecting SRV-106 (established/related, invalid, DNS, HTTP, ICMP, SSH from Ruang Dosen, drop+log the rest)
+- /ip firewall filter rules on R3 protecting SRV-Yan (established/related, invalid, DNS, HTTP, ICMP, SSH from Ruang Dosen, drop+log the rest)
 ```
 
 #### Langkah Kerja - (b)
@@ -688,7 +688,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- /ip firewall filter rules on R2 restricting IF-105 (established/related, invalid, DNS, HTTP, ICMP to SRV-106 only, drop+log the rest from ether1)
+- /ip firewall filter rules on R2 restricting IF-105 (established/related, invalid, DNS, HTTP, ICMP to SRV-Yan only, drop+log the rest from ether1)
 ```
 
 #### Langkah Kerja - (c)
@@ -697,7 +697,7 @@ put your answer here (and screenshot) for:
 
 ```
 put your answer here (and screenshot) for:
-- SSH server setup on SRV-106 (ssh-keygen -A, sshd_config, passwd root, /usr/sbin/sshd -D -f /root/sshd_config)
+- SSH server setup on SRV-Yan (ssh-keygen -A, sshd_config, passwd root, /usr/sbin/sshd -D -f /root/sshd_config)
 ```
 
 #### Langkah Kerja - (d)
@@ -706,15 +706,15 @@ put your answer here (and screenshot) for:
 
 | No | Dari | Pengujian | Prediksi | Hasil |
 | --- | --- | --- | --- | --- |
-| 1 | PC-105 | `nslookup www.netics.org` | | |
-| 2 | PC-105 | `curl http://www.netics.org` | | |
-| 3 | PC-105 | `ping [IP Prefix].1.20` | | |
-| 4 | PC-105 | `ssh <user>@[IP Prefix].1.20` | | |
-| 5 | PC-105 | `ping <IP PC-Dosen>` | | |
-| 6 | PC-105 | `ping [IP Prefix].0.1` (gateway sendiri) | | |
-| 7 | PC-Dosen | `ping <IP PC-105>` | | |
-| 8 | PC-Dosen | `ssh <user>@[IP Prefix].1.20` | | |
-| 9 | PC-106 | `ssh <user>@[IP Prefix].1.20` | | |
+| 1 | Aegir | `nslookup www.netics.org` | | |
+| 2 | Aegir | `curl http://www.netics.org` | | |
+| 3 | Aegir | `ping [IP Prefix].1.20` | | |
+| 4 | Aegir | `ssh <user>@[IP Prefix].1.20` | | |
+| 5 | Aegir | `ping <IP Kazdel>` | | |
+| 6 | Aegir | `ping [IP Prefix].0.1` (gateway sendiri) | | |
+| 7 | Kazdel | `ping <IP Aegir>` | | |
+| 8 | Kazdel | `ssh <user>@[IP Prefix].1.20` | | |
+| 9 | Lungmen | `ssh <user>@[IP Prefix].1.20` | | |
 
 #### Langkah Kerja - (e)
 
