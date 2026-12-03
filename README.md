@@ -1,6 +1,6 @@
-| Name | NRP | Kelas |
-| ---- | --- | ----- |
-|      |     |       |
+| Name                 | NRP        | Kelas |
+| -------------------- | ---------- | ----- |
+| Ahmad Fakhrul Bawani | 5025251143 | B     |
 
 > [!IMPORTANT]
 > Remember to use the IP prefix allocation provided earlier for this pre-lab assignment (pra-praktikan) and for future ones.
@@ -542,6 +542,37 @@ put confirmation here that the three captures were stopped (Stop capture on each
 put your calculation here: longest prefix covering both IF-105 ([IP Prefix].0.0/25) and IF-106 ([IP Prefix].1.0/26), comparing network bits from the left to the first differing bit
 ```
 
+Summary route dihitung dengan Longest Common Prefix (LCP) sebagai berikut:
+
+```txt
+IF-106
+10.127.1.0: 00001010.01111111.00000001.0000000
+
+IF-105
+10.127.0.0: 00001010.01111111.00000000.00000000
+
+Dibandingkan:
+
+00001010.01111111.00000001.0000000
+00001010.01111111.00000000.00000000
+                         ^
+                    bit yang berbeda
+
+Jadi prefix summary routenya adalah banyak bit sama di kiri bit pertama yang berbeda:
+Hasilnya: 8 + 8 + 7 = 23 bit, berarti LCP = 23 dan prefixnya /23
+
+Lalu IP summarization adalah bit yang sama di kiri bit pertama yang berbeda, lalu sisanya 0
+
+00001010.01111111.00000001.0000000
+00001010.01111111.00000000.00000000
+                         ^
+    bit yang berbeda, menjadi 0 dan sebelah kanannya juga menjadi 0 semua
+
+Jadi IP summarizationnya:
+00001010.01111111.00000000.00000000
+atau 10.127.0.0/23
+```
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -552,6 +583,16 @@ put your answer here (and screenshot) for:
 - /ip route print on R1
 ```
 
+Jalankan pada R1:
+
+```bash
+/ip route remove [find where comment~"via R2"]
+/ip route add dst-address=10.127.0.0/23 gateway=10.127.1.70 comment="IF-105 dan IF-106 via R2 (summary)"
+/ip route print
+```
+
+![](./docs/B3.b.png)
+
 #### Langkah Kerja - (c)
 
 **Answer:**
@@ -560,12 +601,17 @@ put your answer here (and screenshot) for:
 put your prediction here: the summary route also covers Ruang Dosen LAN ([IP Prefix].0.128/25) and link R1-R2 ([IP Prefix].1.68/30), which are R1's own connected routes — which route does R1 use for destination [IP Prefix].0.130, and why does no routing loop occur?
 ```
 
+Prediksi: <br>
+Tidak ada routing loop karena adanya Longest Prefix Match yang berarti prefix lebih panjang lebih spesifik karena cakupan IP-nya dan lebih diprioritaskan daripada rute dengan prefix lebih pendek. `10.127.0.130` berada pada subnet Ruang Dosen, `10.127.0.128/25` sehingga lebih panjang prefixnya dari pada `/23` maka rute spesifik ke `10.127.0.130` yaitu Link ether1 R1 ke Ruang Dosen dipilih.
+
 **Verifikasi:**
 
 ```
 put your answer here (and screenshot) for:
 - /ip route print on R1
 ```
+
+![](./docs/B3.c.png)
 
 #### Langkah Kerja - (d)
 
@@ -576,6 +622,17 @@ put your answer here (and screenshot) for:
 - verification that Aegir and SRV-Yan remain reachable from Kazdel
 ```
 
+```bash
+# SRV-Yan
+udhcpc -i eth0
+
+# Kazdel
+udhcpc -i eth0
+ping -c 3 10.127.1.20
+```
+
+![](./docs/B3.d.png)
+
 #### Langkah Kerja - (e)
 
 **Answer:**
@@ -583,6 +640,20 @@ put your answer here (and screenshot) for:
 ```
 put your prediction here: with a /32 blackhole route to SRV-Yan added on R1, which destinations remain reachable from Kazdel — SRV-Yan ([IP Prefix].1.20), R3 ether1 ([IP Prefix].1.1), R2 ether1 ([IP Prefix].0.1)?
 ```
+
+```bash
+# R1
+/ip route add dst-address=10.127.1.20/32 blackhole comment="uji LPM" # only affect 1 host because /32, that is 10.127.1.20
+
+# Kazdel
+udhcpc -i eth0
+ping -c 3 10.127.1.20 # unreachable i.e. Timeout, the packet is sent but never replied
+ping -c 3 10.127.1.1 # reachable
+ping -c 3 10.127.0.1 # reachable
+```
+
+Prediksi: <br>
+Hanya spesifik SRV-Yan yang unreachable karena prefix `/32` hanya memengaruhi 1 host yaitu `10.127.1.20` sehingga ip lainnya tidak terpengaruh.
 
 **Verifikasi:**
 
@@ -592,6 +663,8 @@ put your answer here (and screenshot) for:
 - ping -c 3 to [IP Prefix].1.20, [IP Prefix].1.1, [IP Prefix].0.1 from Kazdel
 ```
 
+![](./docs/B3.e.png)
+
 #### Langkah Kerja - (f)
 
 **Answer:**
@@ -600,6 +673,16 @@ put your answer here (and screenshot) for:
 put your answer here (and screenshot) for:
 - /ip route remove [find where comment="uji LPM"] on R1, connectivity restored
 ```
+
+```bash
+# R1
+/ip route remove [find where comment="uji LPM"]
+
+# Kazdel
+ping -c 3 10.127.1.20
+```
+
+![](./docs/B3.f.png)
 
 ## Bagian C - Dynamic Routing OSPF pada Chain Topology
 
