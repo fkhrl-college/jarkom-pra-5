@@ -701,6 +701,14 @@ put your answer here (and screenshot) for:
 - ping -O [IP Prefix].1.20 from Kazdel running continuously, all replies received
 ```
 
+Di kazdel jalankan:
+
+```bash
+ping -OD 10.127.1.20
+```
+
+![](./docs/C1.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -713,6 +721,21 @@ put your answer here (and screenshot) for:
 - continuous ping result during the logical failure
 ```
 
+R3:
+
+```bash
+/ip address disable [find where interface=ether2]
+```
+
+R1 & R2:
+
+```bash
+/interface print
+/ip route print where dst-address~"10.127."
+```
+
+![](./docs/C1.b.png)
+
 #### Langkah Kerja - (c)
 
 **Answer:**
@@ -722,6 +745,8 @@ put your answer here (and screenshot) for:
 - /ip address enable [find where interface=ether2] on R3
 - continuous ping result after recovery
 ```
+
+![](./docs/C1.c.png)
 
 ### Problem C.2 - OSPF pada Chain Topology
 
@@ -739,6 +764,15 @@ put your answer here (and screenshot) for:
 - /ip route print (connected route only)
 ```
 
+```bash
+# R1, R2, R3
+/ip route
+remove [find where static]
+print
+```
+
+![](./docs/C2.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -749,6 +783,35 @@ put your answer here (and screenshot) for:
 - /routing ospf interface-template on R1, R2, R3 (inter-router links as type=ptp, ether1 as passive)
 ```
 
+```bash
+# R1
+/routing ospf
+instance add name=ospf1 version=2 router-id=1.1.1.1
+area add name=backbone area-id=0.0.0.0 instance=ospf1
+interface-template
+add area=backbone interfaces=ether2 type=ptp comment="link ke R2"
+add area=backbone interfaces=ether1 passive comment="LAN"
+
+# R2
+/routing ospf
+instance add name=ospf1 version=2 router-id=2.2.2.2
+area add name=backbone area-id=0.0.0.0 instance=ospf1
+interface-template
+add area=backbone interfaces=ether2 type=ptp comment="link ke R1"
+add area=backbone interfaces=ether3 type=ptp comment="link ke R3"
+add area=backbone interfaces=ether1 passive comment="LAN"
+
+# R3
+/routing ospf
+instance add name=ospf1 version=2 router-id=3.3.3.3
+area add name=backbone area-id=0.0.0.0 instance=ospf1
+interface-template
+add area=backbone interfaces=ether2 type=ptp comment="link ke R2"
+add area=backbone interfaces=ether1 passive comment="LAN"
+```
+
+![](./docs/C2.b.png)
+
 #### Langkah Kerja - (c)
 
 **Answer:**
@@ -756,6 +819,9 @@ put your answer here (and screenshot) for:
 ```
 put your prediction here: number of neighbors each router will have, and the routes R1 will learn
 ```
+
+Prediksi: <br>
+Seharusnya router memiliki neighbor yang sama seperti bagian B sebab topologi hanya 1 arah saja dari R1 ke R2 lalu ke R3. Jadi R1 memiliki 1 neighbor yaitu R2, R2 punya 2 neighbor yaitu R1 dan R3, lalu R3 punya 1 neighbor yaitu R2. Untuk rutenya sendiri seharusnya juga akan mengikuti static routing sebelum di summary yaitu pada R1 `10.127.0.0/25`, `10.127.1.0/26` dalam mode ospf dan begitu juga untuk R2 dan R3.
 
 **Verifikasi:**
 
@@ -767,6 +833,15 @@ put your answer here (and screenshot) for:
 - comparison of R1's routing table with the end of Part B
 ```
 
+```bash
+/routing ospf
+neighbor print
+interface print
+/ip route print where ospf
+```
+
+![](./docs/C2.c.png)
+
 #### Langkah Kerja - (d)
 
 **Answer:**
@@ -776,6 +851,22 @@ put your answer here (and screenshot) for:
 - /ip address disable [find where interface=ether2] on R3, recorded duration until the IF-106 route disappears from R1's routing table
 - /ip address enable [find where interface=ether2] on R3, recorded duration until the IF-106 route reappears
 ```
+
+Salah satu cara untuk mengetahui waktu hilangnya route IF-106 adalah dengan ping ke host IF-106 misal SRV-Yan melalui R1 dan mencatat waktu intervalnya. Jalankan script untuk menambah pencatat waktu saat ping ke SRV-Yan pada R1:
+
+```bash
+:while (true) do={ :put ([/system clock get time] . " - " . [:tostr [/ping 10.127.1.20 count=1 as-value]]); :delay 500ms }
+```
+
+Lalu jalankan disable address pada R3:
+
+```bash
+/ip address disable [find where interface=ether2]
+```
+
+![](./docs/C2.d.png) <br>
+
+Dari pengamatan gambar di atas, dibutuhkan waktu < 500ms untuk rute pada R1 ke IF-106 hilang dan membutuhkan waktu 15 detik (detik 28 ke 43) untuk rute kembali muncul di R1
 
 ## Bagian D - Layanan Jaringan pada Topologi Routed
 
