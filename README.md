@@ -1297,6 +1297,23 @@ put your answer here (and screenshot) for:
 - /ip firewall filter rules on R3 protecting SRV-Yan (established/related, invalid, DNS, HTTP, ICMP, SSH from Ruang Dosen, drop+log the rest)
 ```
 
+Jalankan seluruh script berikut pada R3:
+
+```bash
+/ip firewall filter
+add chain=forward connection-state=established,related action=accept comment="F: established,related"
+/ip firewall filter add chain=forward connection-state=invalid action=drop comment="F: invalid"
+/ip firewall filter add chain=forward dst-address=10.127.1.20 protocol=udp dst-port=53 action=accept comment="F: SRV-Yan DNS udp"
+
+/ip firewall filter add chain=forward dst-address=10.127.1.20 protocol=tcp dst-port=53,80 action=accept comment="F: SRV-Yan DNS tcp, HTTP"
+/ip firewall filter add chain=forward dst-address=10.127.1.20 protocol=icmp action=accept comment="F: SRV-Yan ICMP"
+
+/ip firewall filter add chain=forward src-address=10.127.0.128/25 dst-address=10.127.1.20 protocol=tcp dst-port=22 action=accept comment="F: SRV-Yan SSH dari Kazdel"
+/ip firewall filter add chain=forward dst-address=10.127.1.20 action=drop log=yes log-prefix="DROP-SRVYAN" comment="F: SRV-Yan lainnya"
+```
+
+![](./docs/E1.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -1305,6 +1322,24 @@ put your answer here (and screenshot) for:
 put your answer here (and screenshot) for:
 - /ip firewall filter rules on R2 restricting IF-105 (established/related, invalid, DNS, HTTP, ICMP to SRV-Yan only, drop+log the rest from ether1)
 ```
+
+Jalankan seluruh script berikut pada R2:
+
+```bash
+/ip firewall filter
+add chain=forward connection-state=established,related action=accept comment="F: established,related"
+/ip firewall filter add chain=forward connection-state=invalid action=drop comment="F: invalid"
+
+/ip firewall filter add chain=forward in-interface=ether1 dst-address=10.127.1.20 protocol=udp dst-port=53 action=accept comment="F: Aegir DNS udp"
+
+/ip firewall filter add chain=forward in-interface=ether1 dst-address=10.127.1.20 protocol=tcp dst-port=53,80 action=accept comment="F: Aegir DNS tcp, HTTP"
+
+/ip firewall filter add chain=forward in-interface=ether1 dst-address=10.127.1.20 protocol=icmp action=accept comment="F: Aegir ICMP ke SRV-Yan"
+
+/ip firewall filter add chain=forward in-interface=ether1 action=drop log=yes log-prefix="DROP-AEGIR" comment="F: Aegir lainnya"
+```
+
+![](./docs/E1.b.png)
 
 #### Langkah Kerja - (c)
 
@@ -1315,21 +1350,50 @@ put your answer here (and screenshot) for:
 - SSH server setup on SRV-Yan (ssh-keygen -A, sshd_config, passwd root, /usr/sbin/sshd -D -f /root/sshd_config)
 ```
 
+Pada SRV-Yan jalankan script berikut:
+
+```bash
+echo "nameserver 8.8.8.8" >> /etc/resolv.conf
+apk update
+apk upgrade
+apk add --no-cache openssh-server
+
+ssh-keygen -A
+cp /etc/ssh/ssh_host_*_key /etc/ssh/ssh_host_*_key.pub /root/
+cat > /root/sshd_config << 'EOF'
+Port 22
+ListenAddress 0.0.0.0
+HostKey /root/ssh_host_rsa_key
+HostKey /root/ssh_host_ed25519_key
+PidFile /root/sshd.pid
+PermitRootLogin yes
+PasswordAuthentication yes
+EOF
+```
+
+Lalu buat password karena tadi kita set authenticationnya true. Jalankan `passwd root` lalu ganti dengan password `root`. Setelah itu set ssh daemon untuk membaca ssh config sebelumnya:
+
+```bash
+/usr/sbin/sshd -D -f /root/sshd_config
+```
+
+![](./docs/E1.c.png)
+
 #### Langkah Kerja - (d)
 
 **Answer - Tabel Pengujian:**
 
-| No  | Dari    | Pengujian                                | Prediksi | Hasil |
-| --- | ------- | ---------------------------------------- | -------- | ----- |
-| 1   | Aegir   | `nslookup www.netics.org`                |          |       |
-| 2   | Aegir   | `curl http://www.netics.org`             |          |       |
-| 3   | Aegir   | `ping [IP Prefix].1.20`                  |          |       |
-| 4   | Aegir   | `ssh <user>@[IP Prefix].1.20`            |          |       |
-| 5   | Aegir   | `ping <IP Kazdel>`                       |          |       |
-| 6   | Aegir   | `ping [IP Prefix].0.1` (gateway sendiri) |          |       |
-| 7   | Kazdel  | `ping <IP Aegir>`                        |          |       |
-| 8   | Kazdel  | `ssh <user>@[IP Prefix].1.20`            |          |       |
-| 9   | Lungmen | `ssh <user>@[IP Prefix].1.20`            |          |       |
+| No  | Dari    | Pengujian                           | Prediksi                                                                                                                                                                                            | Hasil                  |
+| --- | ------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1   | Aegir   | `nslookup www.netics.org`           | Bisa, karena ada nameserver yang disetting oleh router dan router mengizinkan http tcp pada aegir                                                                                                   | ![](./docs/E1.d.1.png) |
+| 2   | Aegir   | `curl http://www.netics.org`        | Bisa karena domain name sebelumnya bisa diresolve sehingga Aegir tahu alamat ip netics.org                                                                                                          | ![](./docs/E1.d.2.png) |
+| 3   | Aegir   | `ping 10.127.1.20`                  | Bisa karena 10.127.1.20 adalah IP dari netics.org yang tadi                                                                                                                                         | ![](./docs/E1.d.3.png) |
+| 4   | Aegir   | `ssh root@10.127.1.20`              | Tidak bisa karena pada R3, konfigurasi untuk ssh port 22 hanya mengizinkan subnet kazdel, bukan aegir, sehingga akan diatur oleh konfigurasi defaultnya yaitu drop dan koneksi tidak dapat dicapai. | ![](./docs/E1.d.4.png) |
+| 5   | Aegir   | `ping 10.127.0.253`                 | Tidak bisa karena pada R2 packet didrop pada firewall "AEGIR Lainnya"                                                                                                                               | ![](./docs/E1.d.7.png) |
+| 6   | Aegir   | `ping 10.127.0.1` (gateway sendiri) | Bisa karena tidak ada konfigurasi firewall untuk dst-address 10.127.0.1                                                                                                                             | ![](./docs/E1.d.5.png) |
+| 7   | Kazdel  | `ping 10.127.0.125`                 | Bisa karena tidak ada firewall untuk dst-address 10.127.0.125                                                                                                                                       | ![](./docs/E1.d.6.png) |
+| 8   | Kazdel  | `ssh root@10.127.1.20`              | Bisa karena Router R3 mengizinkan ssh untuk subnet kazdel                                                                                                                                           | ![](./docs/E1.d.8.png) |
+| 9   | Lungmen | `ssh root@10.127.1.20`              | Bisa karena tidak ada firewall untuk lungmen                                                                                                                                                        | ![](./docs/E1.d.9.png) |
 
 #### Langkah Kerja - (e)
 
@@ -1340,5 +1404,27 @@ put your answer here (and screenshot) for:
 - /ip firewall filter print stats on R2 and R3
 - /log print where message~"DROP"
 ```
+
+Jalankan Pada R2 dan R3:
+
+```bash
+/ip firewall filter print stats
+/log print where message~"DROP"
+
+/log print where message~"DROP-AEGIR"
+
+/log print where message~"DROP-SRVYAN"
+```
+
+![](./docs/E1.e.1.png) <br>
+Status kedua router
+
+![](./docs/E1.e.2.png) <br>
+
+Log print pada R2
+
+![](./docs/E1.e.3.png) <br>
+
+Log print pada R3
 
 AJK
