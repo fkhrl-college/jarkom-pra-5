@@ -889,6 +889,8 @@ put your answer here (and screenshot) for:
 - Node NAT added and connected to R1 ether3
 ```
 
+![](./docs/D1.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -900,6 +902,17 @@ put your answer here (and screenshot) for:
 - /ip route print where dst-address=0.0.0.0/0
 ```
 
+Pada R1, jalankan:
+
+```bash
+/ip dhcp-client
+add interface=ether3 disable=no comment="uplink ke Node NAT"
+print
+/ip route print where dst-address=0.0.0.0/0
+```
+
+![](./docs/D1.b.png)
+
 #### Langkah Kerja - (c)
 
 **Answer:**
@@ -909,6 +922,17 @@ put your answer here (and screenshot) for:
 - /ip firewall nat add chain=srcnat out-interface=ether3 action=masquerade on R1
 - /tool fetch url="http://google.com" mode=http on R1
 ```
+
+Pada R1, jalankan:
+
+```bash
+/ip firewall nat
+add chain=srcnat out-interface=ether3 action=masquerade comment="NAT internet via ether3"
+
+/tool fetch url="http://google.com" mode=http
+```
+
+![](./docs/D1.c.png)
 
 #### Langkah Kerja - (d)
 
@@ -920,6 +944,38 @@ put your answer here (and screenshot) for:
 - /ip route print where ospf and /ip route print where dst-address=0.0.0.0/0 on R2 and R3
 - ping -c 3 8.8.8.8 from Aegir / SRV-Yan
 ```
+
+Karena topologi menggunakan mikrotik-chr router os v7, maka syntax sedikit berbeda. Pada R1, jalankan:
+
+```bash
+/routing ospf instance
+set [find name=ospf1] originate-default=always
+```
+
+Pada R2, jalankan:
+
+```bash
+/ip route print where ospf
+/ip route print where dst-address=0.0.0.0/0
+```
+
+Pada R3, jalankan:
+
+```bash
+/ip route print where ospf
+/ip route print where dst-address=0.0.0.0/0
+```
+
+![](./docs/D1.d.png) <br>
+
+Pada Aegir/SRV-Yan jalankan:
+
+```bash
+udhcpc -i eth0
+ping -c 3 8.8.8.8
+```
+
+![](./docs/D1.d.2.png)
 
 ### Problem D.2 - DNS Server dan HTTP Server
 
@@ -939,6 +995,22 @@ put your answer here (and screenshot) for:
 - SRV-Yan address still [IP Prefix].1.20/26, gateway [IP Prefix].1.1, reaches Ruang Dosen (ping -c 3 [IP Prefix].0.129)
 ```
 
+Pada SRV-Yan, jalankan:
+
+```bash
+udhcpc -i eth0
+echo "nameserver 8.8.8.8" >> /etc/resolv.conf
+apk update
+apk add nginx bind
+```
+
+```bash
+ip -br addr; ip route
+ping -c 3 10.127.0.129
+```
+
+![](./docs/D2.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -948,6 +1020,45 @@ put your answer here (and screenshot) for:
 - /root/named.conf zone definition for netics.org
 - /root/db.netics.org zone file (ns1 and www -> [IP Prefix].1.20)
 ```
+
+Pada SRV-Yan, jalankan:
+
+```bash
+cat <<'EOF' > /root/named.conf
+options {
+    directory "/root";
+    pid-file "/root/named.pid";
+    listen-on { any; };
+    listen-on-v6 { none; };
+    allow-query { any; };
+    allow-transfer { none; };
+    recursion no;
+};
+
+zone "netics.org" {
+    type master;
+    file "/root/db.netics.org";
+};
+EOF
+
+cat <<'EOF' > /root/db.netics.org
+$TTL 86400
+@ IN SOA ns1.netics.org. admin.netics.org. (
+    1
+    3600
+    1800
+    604800
+    86400 )
+    IN NS ns1.netics.org.
+ns1 IN A 10.127.1.20
+www IN A 10.127.1.20
+EOF
+
+named-checkconf /root/named.conf
+named-checkzone netics.org /root/db.netics.org
+```
+
+![](./docs/D2.b.png)
 
 #### Langkah Kerja - (c)
 
@@ -959,6 +1070,8 @@ put your answer here (and screenshot) for:
 - named-checkzone netics.org /root/db.netics.org
 ```
 
+![](./docs/D2.b.png)
+
 #### Langkah Kerja - (d)
 
 **Answer:**
@@ -967,6 +1080,10 @@ put your answer here (and screenshot) for:
 put your answer here (and screenshot) for:
 - named -c /root/named.conf running in a tmux split pane
 ```
+
+Pada SRV-Yan, jalankan `named -c /root/named.conf` <br>
+
+![](./docs/D2.c.png)
 
 **Langkah Kerja (HTTP Server - SRV-Yan):**
 
@@ -979,6 +1096,23 @@ put your answer here (and screenshot) for:
 - /root/index.html content (with your Github team name)
 ```
 
+Pada SRV-Yan, jalankan:
+
+```bash
+cat <<'EOF' > /root/index.html
+<!DOCTYPE html>
+<html>
+<head><title>www.netics.org</title></head>
+<body>
+  <h1>Selamat datang di www.netics.org</h1>
+  <p>Dilayani oleh SRV-Yan 10.127.1.20 Team B10</p>
+</body>
+</html>
+EOF
+```
+
+![](./docs/D2.e.png)
+
 #### Langkah Kerja - (f)
 
 **Answer:**
@@ -988,6 +1122,34 @@ put your answer here (and screenshot) for:
 - /root/nginx.conf content
 ```
 
+Pada SRV-Yan, jalankan:
+
+```bash
+cat <<'EOF' > /root/nginx.conf
+user root;
+worker_processes 1;
+pid /root/nginx.pid;
+error_log /root/error.log;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    default_type text/html;
+    access_log /root/access.log;
+    server {
+        listen 80;
+        server_name www.netics.org;
+        root /root;
+        index index.html;
+    }
+}
+EOF
+```
+
+![](./docs/D2.f.png)
+
 #### Langkah Kerja - (g)
 
 **Answer:**
@@ -996,6 +1158,10 @@ put your answer here (and screenshot) for:
 put your answer here (and screenshot) for:
 - nginx -c /root/nginx.conf -g "daemon off;" running (alongside named, in tmux)
 ```
+
+Jalankan `nginx -c /root/nginx.conf -g "daemon off;"` pada SRV-Yan
+
+![](./docs/D2.g.png)
 
 **Langkah Kerja Pengujian:**
 
@@ -1007,6 +1173,9 @@ put your answer here (and screenshot) for:
 put your prediction here: can Kazdel resolve www.netics.org without specifying a DNS server?
 ```
 
+Prediksi: <br>
+Pasti tidak bisa karena Kazdel tidak mengenal nama domain tersebut karena tidak ada konfigurasi di resolve.conf sehingga koneksi gagal. Namun apabila ada, maka ada kemungkinan bisa terkoneksi sesuai address pada /etc/resolv.conf.
+
 **Verifikasi:**
 
 ```
@@ -1014,6 +1183,18 @@ put your answer here (and screenshot) for:
 - nslookup www.netics.org
 - nslookup www.netics.org [IP Prefix].1.20
 ```
+
+![](./docs/D2.h.1.png) <br>
+
+Dapat dilihat di sini, nama www.netics.org diresolve sebab ada nameserver pada /etc/resolv.conf.
+
+![](./docs/D2.h.2.png) <br>
+
+Dapat dilihat jika kita kosongkan resolv.conf maka tidak dapat teresolve.
+
+![](./docs/D2.h.3.png) <br>
+
+Setelah diberi eksplisit ip server bind, maka dapat teresolve.
 
 #### Langkah Kerja - (i)
 
@@ -1023,6 +1204,8 @@ put your answer here (and screenshot) for:
 put your answer here (and screenshot) for:
 - curl http://[IP Prefix].1.20
 ```
+
+![](./docs/D2.i.png)
 
 ### Problem D.3 - Distribusi DNS melalui DHCP
 
@@ -1040,6 +1223,15 @@ put your answer here (and screenshot) for:
 - /ip dhcp-server network print
 ```
 
+Pada semua router, jalankan:
+
+```bash
+/ip dhcp-server network set [find] dns-server=10.127.1.20
+/ip dhcp-server network print
+```
+
+![](./docs/D3.a.png)
+
 #### Langkah Kerja - (b)
 
 **Answer:**
@@ -1050,20 +1242,33 @@ put your answer here (and screenshot) for:
 - cat /etc/resolv.conf on each host
 ```
 
+Untuk setiap host non router, jalankan:
+
+```bash
+ip addr flush dev eth0
+udhcpc -i eth0 -q
+
+cat /etc/resolv.conf
+```
+
+![](./docs/D3.b.png)
+
 #### Langkah Kerja - (c)
 
 **Answer - Verifikasi berlapis dari setiap host:**
 
-| Host    | `nslookup www.netics.org` | `curl http://www.netics.org` |
-| ------- | ------------------------- | ---------------------------- |
-| Kazdel  |                           |                              |
-| Aegir   |                           |                              |
-| Lungmen |                           |                              |
-| SRV-Yan |                           |                              |
+| Host    | `nslookup www.netics.org`     | `curl http://www.netics.org`  |
+| ------- | ----------------------------- | ----------------------------- |
+| Kazdel  | ![](./docs/D3.c.kazdel.1.png) | ![](./docs/D3.c.kazdel.2.png) |
+| Aegir   | ![](./docs/D3.c.aegir.1.png)  | ![](./docs/D3.c.aegir.2.png)  |
+| Lungmen | ![](./docs/D3.lungmen.1.png)  | ![](./docs/D3.lungmen.2.png)  |
+| SRV-Yan | ![](./docs/D3.yan.1.png)      | ![](./docs/D3.yan.2.png)      |
 
 ```
 put your web browser access screenshot here as well
 ```
+
+![](./docs/D3.c.browser.png)
 
 ## Bagian E - Firewall Pembatasan Antar-Subnet
 
